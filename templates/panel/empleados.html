@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+<h1>Empleados de taquilla</h1>
+<p><a href="{% url 'empleado_nuevo' %}">Agregar empleado</a></p>
+<table border="1" cellpadding="5">
+    <tr>
+        <th>Usuario</th>
+        <th>Nombre</th>
+        <th>Correo</th>
+        <th>Teléfono</th>
+        <th>Activo</th>
+        <th></th>
+    </tr>
+    {% for e in empleados %}
+    <tr>
+        <td>{{ e.username }}</td>
+        <td>{{ e.first_name }} {{ e.last_name }}</td>
+        <td>{{ e.email }}</td>
+        <td>{{ e.telefono }}</td>
+        <td>{% if e.is_active %}Sí{% else %}No{% endif %}</td>
+        <td>
+            <form method="post" action="{% url 'empleado_estado' e.id %}">
+                {% csrf_token %}
+                <button type="submit">{% if e.is_active %}Desactivar{% else %}Activar{% endif %}</button>
+            </form>
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No hay empleados</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

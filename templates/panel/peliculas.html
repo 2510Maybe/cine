@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+<h1>Películas</h1>
+<p><a href="{% url 'pelicula_nueva' %}">Agregar película</a></p>
+<table border="1" cellpadding="5">
+    <tr>
+        <th>Título</th>
+        <th>Género</th>
+        <th>Clasificación</th>
+        <th>Duración</th>
+        <th>Activa</th>
+        <th></th>
+    </tr>
+    {% for p in peliculas %}
+    <tr>
+        <td>{{ p.titulo }}</td>
+        <td>{{ p.genero }}</td>
+        <td>{{ p.clasificacion }}</td>
+        <td>{{ p.duracion_min }} min</td>
+        <td>{% if p.activa %}Sí{% else %}No{% endif %}</td>
+        <td>
+            <a href="{% url 'pelicula_editar' p.id %}">Editar</a>
+            <a href="{% url 'pelicula_eliminar' p.id %}">Eliminar</a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No hay películas</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

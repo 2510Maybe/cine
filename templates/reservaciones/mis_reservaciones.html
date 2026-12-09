@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+<h1>Mis reservaciones</h1>
+{% for r in reservaciones %}
+    <h3>Reservación #{{ r.id }} - {{ r.funcion.pelicula.titulo }}</h3>
+    <p>{{ r.funcion.sala.nombre }} - {{ r.funcion.fecha_hora|date:"d/m/Y H:i" }} - Pago: {{ r.metodo_pago }} - Estado: {{ r.estado }} - Total: ${{ r.total }}</p>
+    <ul>
+        {% for b in r.boleto_set.all %}
+            <li>Asiento {{ b.asiento.fila }}{{ b.asiento.numero }} - Código: {{ b.codigo }}</li>
+        {% endfor %}
+    </ul>
+    {% if r.cancelacion %}
+        <p>Cancelación: {{ r.cancelacion.estado }}{% if r.cancelacion.respuesta %} - {{ r.cancelacion.respuesta }}{% endif %}</p>
+    {% elif r.estado == 'pendiente' or r.estado == 'pagada' %}
+        <p><a href="{% url 'cancelar_reservacion' r.id %}">Solicitar cancelación</a></p>
+    {% endif %}
+{% empty %}
+    <p>No tienes reservaciones</p>
+{% endfor %}
+{% endblock %}

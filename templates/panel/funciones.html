@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+<h1>Funciones</h1>
+<p><a href="{% url 'funcion_nueva' %}">Agregar función</a></p>
+<table border="1" cellpadding="5">
+    <tr>
+        <th>Película</th>
+        <th>Sala</th>
+        <th>Fecha y hora</th>
+        <th>Precio</th>
+        <th>Idioma</th>
+        <th>Activa</th>
+        <th></th>
+    </tr>
+    {% for f in funciones %}
+    <tr>
+        <td>{{ f.pelicula.titulo }}</td>
+        <td>{{ f.sala.nombre }}</td>
+        <td>{{ f.fecha_hora|date:"d/m/Y H:i" }}</td>
+        <td>${{ f.precio }}</td>
+        <td>{{ f.idioma }}</td>
+        <td>{% if f.activa %}Sí{% else %}No{% endif %}</td>
+        <td><a href="{% url 'funcion_editar' f.id %}">Editar</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7">No hay funciones</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

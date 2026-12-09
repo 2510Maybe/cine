@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+<h1>Taquilla</h1>
+<p><a href="{% url 'vender_lista' %}">Vender boletos en taquilla</a></p>
+<form method="get">
+    <p>Código de boleto o número de reservación: <input type="text" name="codigo" value="{{ codigo }}"> <button type="submit">Buscar</button></p>
+</form>
+
+{% if error %}
+    <p><b>{{ error }}</b></p>
+{% endif %}
+
+{% if reservacion %}
+    <h2>Reservación #{{ reservacion.id }} - {{ reservacion.funcion.pelicula.titulo }}</h2>
+    <p>Cliente: {{ reservacion.usuario.first_name }} {{ reservacion.usuario.last_name }}</p>
+    <p>{{ reservacion.funcion.sala.nombre }} - {{ reservacion.funcion.fecha_hora|date:"d/m/Y H:i" }}</p>
+    <p>Pago: {{ reservacion.metodo_pago }} - Estado: <b>{{ reservacion.estado }}</b> - Total: ${{ reservacion.total }}</p>
+    <ul>
+        {% for b in reservacion.boleto_set.all %}
+            <li>Asiento {{ b.asiento.fila }}{{ b.asiento.numero }} - Código: {{ b.codigo }}</li>
+        {% endfor %}
+    </ul>
+
+    {% if reservacion.estado == 'pendiente' %}
+        <form method="post" action="{% url 'cobrar' reservacion.id %}">
+            {% csrf_token %}
+            <button type="submit">Cobrar ${{ reservacion.total }} en efectivo</button>
+        </form>
+    {% elif reservacion.estado == 'pagada' %}
+        <form method="post" action="{% url 'entrada' reservacion.id %}">
+            {% csrf_token %}
+            <button type="submit">Validar entrada</button>
+        </form>
+    {% elif reservacion.estado == 'utilizada' %}
+        <p>Esta reservación ya fue utilizada</p>
+    {% else %}
+        <p>Esta reservación está cancelada</p>
+    {% endif %}
+{% endif %}
+{% endblock %}

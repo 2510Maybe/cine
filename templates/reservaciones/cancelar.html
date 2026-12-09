@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+<h1>Cancelar reservación</h1>
+<p>Reservación #{{ reservacion.id }} - {{ reservacion.funcion.pelicula.titulo }} - {{ reservacion.funcion.fecha_hora|date:"d/m/Y H:i" }}</p>
+{% if error %}
+    <p><b>{{ error }}</b></p>
+{% endif %}
+{% if puede %}
+<form method="post">
+    {% csrf_token %}
+    <p>Motivo: <input type="text" name="motivo" maxlength="255" size="50"></p>
+    <button type="submit">Enviar solicitud</button>
+</form>
+{% endif %}
+<p><a href="{% url 'mis_reservaciones' %}">Volver</a></p>
+{% endblock %}

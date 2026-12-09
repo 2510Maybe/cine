@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cine</title>
+    <link rel="stylesheet" href="{% static 'estilos.css' %}">
+</head>
+<body>
+    <nav>
+        <a href="{% url 'inicio' %}">Inicio</a>
+        <a href="{% url 'cartelera' %}">Cartelera</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'mis_reservaciones' %}">Mis reservaciones</a>
+        {% endif %}
+        {% if user.rol == 'taquilla' or user.rol == 'administrador' %}
+            <a href="{% url 'taquilla' %}">Taquilla</a>
+        {% endif %}
+        {% if user.rol == 'administrador' %}
+            <a href="{% url 'peliculas_admin' %}">Películas</a>
+            <a href="{% url 'salas_admin' %}">Salas</a>
+            <a href="{% url 'funciones_admin' %}">Funciones</a>
+            <a href="{% url 'cancelaciones_admin' %}">Cancelaciones</a>
+            <a href="{% url 'empleados_admin' %}">Empleados</a>
+            <a href="{% url 'reportes' %}">Reportes</a>
+        {% endif %}
+        {% if user.is_authenticated %}
+            <span>Hola, {{ user.first_name }}</span>
+            <a href="{% url 'logout' %}">Cerrar sesión</a>
+        {% else %}
+            <a href="{% url 'login' %}">Iniciar sesión</a>
+            <a href="{% url 'registro' %}">Registrarse</a>
+        {% endif %}
+    </nav>
+    <main>
+        {% block contenido %}{% endblock %}
+    </main>
+</body>
+</html>

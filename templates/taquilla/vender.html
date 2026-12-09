@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+<h1>Venta en taquilla</h1>
+<div class="tarjeta">
+    <h2>{{ funcion.pelicula.titulo }}</h2>
+    <p>{{ funcion.sala.nombre }} ({{ funcion.sala.tipo }}) · {{ funcion.fecha_hora|date:"d/m/Y H:i" }} · {{ funcion.idioma }} · ${{ funcion.precio }} por boleto</p>
+</div>
+
+{% if error %}
+    <p><b>{{ error }}</b></p>
+{% endif %}
+
+{% if filas %}
+<form method="post">
+    {% csrf_token %}
+    <div class="pantalla">PANTALLA</div>
+    <div class="leyenda">
+        <i style="background:#cfe8cf"></i>Libre
+        <i style="background:#c0392b"></i>Elegido
+        <i style="background:#bbb"></i>Ocupado
+    </div>
+    <div class="sala">
+        {% for fila, lista in filas.items %}
+        <div class="fila">
+            <div class="fila-letra">{{ fila }}</div>
+            {% for a in lista %}
+                {% if a.ocupado %}
+                <label class="asiento ocupado"><input type="checkbox" disabled><span>{{ a.numero }}</span></label>
+                {% else %}
+                <label class="asiento"><input type="checkbox" name="asientos" value="{{ a.id }}"><span>{{ a.numero }}</span></label>
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <h3>Pago</h3>
+    <p><label><input type="radio" name="metodo_pago" value="efectivo" checked> Efectivo</label></p>
+    <p><label><input type="radio" name="metodo_pago" value="tarjeta"> Tarjeta</label></p>
+    <p>Marca de la tarjeta: <input type="text" name="tarjeta_marca" maxlength="20"></p>
+    <p>Últimos 4 dígitos: <input type="text" name="tarjeta_final" maxlength="4"></p>
+
+    <button type="submit">Cobrar y emitir boletos</button>
+    <a href="{% url 'vender_lista' %}">Cancelar</a>
+</form>
+{% endif %}
+{% endblock %}

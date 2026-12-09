@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block contenido %}
+<h1>Cartelera</h1>
+
+<form method="get">
+    Título: <input type="text" name="q" value="{{ q }}">
+    Género: <input type="text" name="genero" value="{{ genero }}">
+    Fecha: <input type="date" name="fecha" value="{{ fecha }}">
+    Horario:
+    <select name="turno">
+        <option value="">Todos</option>
+        <option value="manana" {% if turno == 'manana' %}selected{% endif %}>Mañana (antes de las 2 PM)</option>
+        <option value="tarde" {% if turno == 'tarde' %}selected{% endif %}>Tarde (2 a 7 PM)</option>
+        <option value="noche" {% if turno == 'noche' %}selected{% endif %}>Noche (7 PM en adelante)</option>
+    </select>
+    <button type="submit">Buscar</button>
+    <a href="{% url 'cartelera' %}">Limpiar</a>
+</form>
+
+{% regroup funciones by pelicula as grupos %}
+{% for grupo in grupos %}
+<div class="tarjeta{% if grupo.grouper.poster %} con-poster{% endif %}">
+    {% if grupo.grouper.poster %}
+        <img class="poster" src="{% static 'posters/'|add:grupo.grouper.poster %}" alt="Póster de {{ grupo.grouper.titulo }}">
+    {% endif %}
+    <div class="tarjeta-info">
+        <h2>{{ grupo.grouper.titulo }}</h2>
+        <span class="etiqueta">{{ grupo.grouper.genero }}</span>
+        <span class="etiqueta">Clasificación {{ grupo.grouper.clasificacion }}</span>
+        <span class="etiqueta">{{ grupo.grouper.duracion_min }} min</span>
+        <p>{{ grupo.grouper.sinopsis }}</p>
+        <div class="funciones">
+            {% for f in grupo.list %}
+            <div class="funcion">
+                <b>{{ f.fecha_hora|date:"d/m/Y H:i" }}</b>
+                {{ f.sala.nombre }} ({{ f.sala.tipo }}) · {{ f.idioma }}<br>
+                ${{ f.precio }}<br>
+                <a href="{% url 'reservar' f.id %}">Reservar</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% empty %}
+    <p>No se encontraron funciones</p>
+{% endfor %}
+{% endblock %}

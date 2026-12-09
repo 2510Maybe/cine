@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+<h1>Reportes</h1>
+
+<form method="get">
+    Desde: <input type="date" name="desde" value="{{ desde }}">
+    Hasta: <input type="date" name="hasta" value="{{ hasta }}">
+    <button type="submit">Filtrar</button>
+    <a href="{% url 'reportes' %}">Quitar filtro</a>
+</form>
+
+<h2>Resumen</h2>
+<table border="1" cellpadding="5">
+    <tr><td>Ingresos</td><td>${{ ingresos }}</td></tr>
+    <tr><td>Reservaciones pagadas</td><td>{{ num_reservaciones }}</td></tr>
+    <tr><td>Boletos vendidos</td><td>{{ num_boletos }}</td></tr>
+    <tr><td>Reservaciones canceladas</td><td>{{ num_canceladas }}</td></tr>
+</table>
+
+<h2>Reservaciones por estado</h2>
+<table border="1" cellpadding="5">
+    <tr><th>Estado</th><th>Cantidad</th></tr>
+    {% for e in por_estado %}
+    <tr><td>{{ e.estado }}</td><td>{{ e.cantidad }}</td></tr>
+    {% empty %}
+    <tr><td colspan="2">Sin datos</td></tr>
+    {% endfor %}
+</table>
+
+<h2>Ventas por película</h2>
+<table border="1" cellpadding="5">
+    <tr><th>Película</th><th>Boletos</th><th>Ingresos</th></tr>
+    {% for p in por_pelicula %}
+    <tr><td>{{ p.funcion__pelicula__titulo }}</td><td>{{ p.cantidad }}</td><td>${{ p.ingresos }}</td></tr>
+    {% empty %}
+    <tr><td colspan="3">Sin datos</td></tr>
+    {% endfor %}
+</table>
+
+<h2>Ventas por método de pago</h2>
+  <h2>Ventas por sala</h2>
+<table border="1" cellpadding="5">
+    <tr><th>Sala</th><th>Boletos</th><th>Ingresos</th></tr>
+    {% for s in por_sala %}
+    <tr><td>{{ s.funcion__sala__nombre }}</td><td>{{ s.cantidad }}</td><td>${{ s.ingresos }}</td></tr>
+    {% empty %}
+    <tr><td colspan="3">Sin datos</td></tr>
+    {% endfor %}
+</table>
+<table border="1" cellpadding="5">
+    <tr><th>Método</th><th>Ventas</th><th>Ingresos</th></tr>
+    {% for m in por_metodo %}
+    <tr><td>{{ m.metodo_pago }}</td><td>{{ m.ventas }}</td><td>${{ m.ingresos }}</td></tr>
+    {% empty %}
+    <tr><td colspan="3">Sin datos</td></tr>
+    {% endfor %}
+</table>
+
+<h2>En línea y en taquilla</h2>
+<table border="1" cellpadding="5">
+    <tr><th>Canal</th><th>Ventas</th><th>Ingresos</th></tr>
+    <tr><td>En línea</td><td>{{ en_linea.ventas }}</td><td>${{ en_linea.ingresos|default:0 }}</td></tr>
+    <tr><td>En taquilla</td><td>{{ en_taquilla.ventas }}</td><td>${{ en_taquilla.ingresos|default:0 }}</td></tr>
+</table>
+
+<h2>Ventas por empleado</h2>
+<table border="1" cellpadding="5">
+    <tr><th>Empleado</th><th>Ventas</th><th>Ingresos</th></tr>
+    {% for e in por_empleado %}
+    <tr><td>{{ e.empleado__first_name }} {{ e.empleado__last_name }}</td><td>{{ e.ventas }}</td><td>${{ e.ingresos }}</td></tr>
+    {% empty %}
+    <tr><td colspan="3">Sin datos</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

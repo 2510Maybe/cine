@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+<h1>Vender boletos</h1>
+<table border="1" cellpadding="5">
+    <tr>
+        <th>Película</th>
+        <th>Sala</th>
+        <th>Fecha y hora</th>
+        <th>Idioma</th>
+        <th>Precio</th>
+        <th></th>
+    </tr>
+    {% for f in funciones %}
+    <tr>
+        <td>{{ f.pelicula.titulo }}</td>
+        <td>{{ f.sala.nombre }} ({{ f.sala.tipo }})</td>
+        <td>{{ f.fecha_hora|date:"d/m/Y H:i" }}</td>
+        <td>{{ f.idioma }}</td>
+        <td>${{ f.precio }}</td>
+        <td><a href="{% url 'vender' f.id %}">Vender</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No hay funciones próximas</td></tr>
+    {% endfor %}
+</table>
+<p><a href="{% url 'taquilla' %}">Volver a taquilla</a></p>
+{% endblock %}
